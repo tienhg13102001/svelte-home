@@ -4,7 +4,7 @@ import { addEntry, getEntries, removeEntry } from '#lib/server/guestbook.ts';
 
 
 export const load: PageServerLoad = async () => {
-  return { entries: getEntries() };
+  return { entries: await getEntries() };
 };
 
 export const actions: Actions = {
@@ -21,14 +21,14 @@ export const actions: Actions = {
       return fail(400, { name, message, error: "Lời nhắn tối đa 200 ký tự" });
     }
 
-    addEntry(name, message);
+    await addEntry(name, message);
     return { success: true };
   },
 
   remove: async ({ request }) => {
     const form = await request.formData();
     const id = Number(form.get('id'));
-    removeEntry(id);
+    await removeEntry(id);
     return { success: true };
   }
 

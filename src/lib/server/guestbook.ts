@@ -1,20 +1,24 @@
+import { neon } from '@neondatabase/serverless';
+import { DATABASE_URL } from '$app/env/private';
+
+const sql = neon(DATABASE_URL);
 export interface Entry {
   id: number;
   name: string;
   message: string;
 }
 
-const entries: Entry[] = [{ id: 1, name: 'Svelte', message: 'Chào bạn!' }];
-
-export function getEntries(): Entry[] {
-  return entries;
+export async function getEntries(): Promise<Entry[]> {
+  const rows = await sql`
+                select id, name, message from guestbook order by created_at desc
+        `;
+  return rows as Entry[];
 }
 
-export function addEntry(name: string, message: string) {
-  entries.unshift({ id: Date.now(), name, message });
+export async function addEntry(name: string, message: string) {
+  await sql`insert into guestbook (name, message) values (${name}, ${message})`;
 }
 
-export function removeEntry(id: number) {
-  const index = entries.findIndex((e) => e.id === id);
-  if (index !== -1) entries.splice(index, 1);
+export async function removeEntry(id: number) {
+  await sql`delete from guestbook where id = ${id}`;
 }
